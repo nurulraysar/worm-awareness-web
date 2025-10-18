@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Yuk Cegah Cacingan! — Web Edu Anak</title>
+  <meta name="description" content="Website edukasi anak tentang cacingan: pencegahan, cara cuci tangan, kuis interaktif. Ringan, ramah anak, dan aksesibel." />
+  <meta name="theme-color" content="#34d399">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><text y='50%' x='50%' text-anchor='middle' font-size='48'>🪱</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg1: #0b1f17; /* deep forest green */
+      --bg2: #0d2a1e;
+      --fg: #f5fff8;
+      --muted: #bfe9d1;
+      --brand: #34d399; /* leaf green */
+      --brand-2: #f6c453; /* warm sun */
+      --accent: #7dd3fc; /* sky */
+      --good: #22c55e; /* green */
+      --bad: #ef4444; /* red */
+      --card: rgba(255,255,255,0.06);
+      --glass: rgba(255,255,255,0.1);
+      --shadow: 0 10px 28px rgba(0,0,0,0.45);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: "Fredoka", system-ui, -apple-system, Segoe UI, Roboto, "Poppins", Arial, sans-serif;
+      color: var(--fg);
+      background:
+        radial-gradient(1200px 600px at 15% 15%, #123828 0%, var(--bg1) 60%),
+        radial-gradient(1000px 800px at 85% 25%, #0f3b29 0%, var(--bg2) 70%);
+      background-attachment: fixed;
+      line-height: 1.6;
+    }
+    /* soft leaf noise */
+    .grain { position: fixed; inset: 0; pointer-events: none; opacity: .10; mix-blend-mode: screen; background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2"/></filter><rect width="120" height="120" filter="url(%23n)" opacity=".5" fill="%23a7f3d0"/></svg>') repeat; }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: "Fredoka", system-ui, -apple-system, Segoe UI, Roboto, "Poppins", Arial, sans-serif;
+      color: var(--fg);
+      background: radial-gradient(1200px 600px at 10% 10%, #1b2049 0%, var(--bg1) 60%),
+                  radial-gradient(1000px 800px at 90% 20%, #201a3a 0%, var(--bg2) 70%);
+      background-attachment: fixed;
+      line-height: 1.6;
+    }
+    .grain { position: fixed; inset: 0; pointer-events: none; opacity: .12; mix-blend-mode: screen; background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2"/></filter><rect width="120" height="120" filter="url(%23n)" opacity=".6"/></svg>') repeat; }
+
+    header {
+      position: sticky; top: 0; z-index: 10;
+      background: linear-gradient(180deg, rgba(15,18,38,.9), rgba(15,18,38,.5));
+      backdrop-filter: saturate(140%) blur(8px);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 16px 20px; }
+    .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    h1 { font-size: clamp(22px, 3.4vw, 40px); margin: 0; letter-spacing: .3px; }
+    h1 .emoji { filter: drop-shadow(0 0 10px rgba(255,255,255,.25)); }
+
+    .controls { margin-left: auto; display: flex; gap: 8px; }
+    button, .btn {
+      --pad: 10px 14px;
+      appearance: none; border: 0; padding: var(--pad);
+      border-radius: 999px; cursor: pointer; font-weight: 700;
+      color: #061120; background: var(--brand);
+      transition: transform .12s ease, box-shadow .2s ease, background .2s ease;
+      box-shadow: 0 6px 18px rgba(110,231,255,.25), inset 0 -2px 6px rgba(0,0,0,.2);
+    }
+    button:hover { transform: translateY(-2px); }
+    .ghost { background: transparent; color: var(--fg); border: 1px solid rgba(255,255,255,.18); box-shadow: none; }
+    .pink { background: var(--accent); box-shadow: 0 6px 18px rgba(255,122,200,.25), inset 0 -2px 6px rgba(0,0,0,.2); }
+    .yellow { background: var(--brand-2); box-shadow: 0 6px 18px rgba(255,209,102,.25), inset 0 -2px 6px rgba(0,0,0,.2); }
+
+    main { max-width: 1100px; margin: 28px auto; padding: 0 20px 80px; }
+    .card {
+      background: var(--card); border: 1px solid rgba(255,255,255,.12);
+      border-radius: var(--radius); padding: 20px 18px; box-shadow: var(--shadow);
+    }
+    .grid { display: grid; gap: 16px; grid-template-columns: repeat(12, 1fr); }
+    .col-12 { grid-column: span 12; }
+    .col-6 { grid-column: span 12; }
+    @media (min-width: 860px){ .col-6 { grid-column: span 6; } }
+
+    h2 { margin: 6px 0 10px; font-size: clamp(18px, 2.4vw, 26px); }
+    p, li { font-size: clamp(15px, 1.6vw, 18px); }
+
+    details { border-radius: var(--radius); overflow: hidden; border: 1px solid rgba(255,255,255,.14); }
+    summary { list-style: none; padding: 16px 16px; background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04)); cursor: pointer; font-weight: 700; }
+    summary::-webkit-details-marker { display: none; }
+    details[open] summary { border-bottom: 1px solid rgba(255,255,255,.14); }
+    .panel { padding: 14px 16px 18px; background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02)); }
+
+    .badge { display:inline-flex; align-items:center; gap:8px; padding:6px 10px; border-radius:999px; background: rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.14) }
+    .badge i{ font-style:normal; font-weight:700; color: var(--brand-2); }
+
+    /* Worm follower */
+    .worm { position: fixed; left: 50%; top: 50%; translate: -50% -50%; font-size: clamp(28px, 4.2vw, 44px); filter: drop-shadow(0 0 12px rgba(255,255,255,.25)); transition: opacity .2s ease; pointer-events: none; }
+    .worm.dim { opacity: .35; }
+
+    /* Quiz */
+    dialog { border: 1px solid rgba(255,255,255,.2); background: rgba(20,25,54,.96); color: var(--fg); border-radius: 20px; padding: 0; width: min(680px, 92vw); box-shadow: var(--shadow); }
+    .dlg-head { padding: 16px 18px; border-bottom: 1px solid rgba(255,255,255,.12); display:flex; align-items:center; justify-content: space-between; }
+    .dlg-body { padding: 18px; }
+    .dlg-actions { display:flex; gap:12px; justify-content:flex-end; padding: 14px 18px; border-top:1px solid rgba(255,255,255,.12); }
+
+    .q { margin-bottom: 16px; }
+    .q h3 { margin: 0 0 8px; font-size: 18px; }
+    .choices { display:grid; gap:8px; }
+    .choice { padding: 10px 12px; border-radius: 12px; border:1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.06); cursor: pointer; }
+    .choice[aria-checked="true"]{ outline: 2px solid var(--brand); background: rgba(110,231,255,.12); }
+    .correct { background: rgba(34,197,94,.18) !important; border-color: rgba(34,197,94,.55) !important; }
+    .wrong { background: rgba(239,68,68,.18) !important; border-color: rgba(239,68,68,.55) !important; }
+
+    /* Lite mode / prefers reduced motion */
+    .lite body, .lite .grain { display:none }
+    @media (prefers-reduced-motion: reduce) {
+      .worm { display: none !important; }
+      button { transition: none; }
+    }
+  /* floating leaves */
+    .leaves { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+    .leaf { position: absolute; opacity: .25; filter: drop-shadow(0 0 12px rgba(52,211,153,.35)); animation: driftLeaf 22s linear infinite; }
+    .leaf svg { width: 42px; height: 42px; }
+    .leaf:nth-child(2){ animation-duration: 28s; opacity: .2 }
+    .leaf:nth-child(3){ animation-duration: 26s; opacity: .3 }
+    .leaf:nth-child(4){ animation-duration: 24s; opacity: .22 }
+    @keyframes driftLeaf { 0%{ transform: translate(-10vw,-10vh) rotate(0deg);} 50%{ transform: translate(40vw,30vh) rotate(180deg);} 100%{ transform: translate(90vw,90vh) rotate(360deg);} }
+
+    /* cute worm mascot */
+    .mascot { position: fixed; right: 14px; bottom: 12px; width: 120px; opacity: .95; filter: drop-shadow(0 8px 24px rgba(0,0,0,.35)); animation: bob 3.4s ease-in-out infinite; pointer-events: none; }
+    @keyframes bob { 0%,100%{ transform: translateY(0)} 50%{ transform: translateY(-6px)} }
+
+  
+/* --- gentle animations for worm & reminder --- */
+.anim-wiggle { animation: wiggle 3.2s ease-in-out infinite; transform-origin: center; }
+.anim-reminder { animation: reminder 4.8s ease-in-out infinite; }
+@keyframes wiggle {
+  0%,100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-3px) rotate(1deg); }
+}
+@keyframes reminder {
+  0%,100% { transform: translateY(0) scale(1); box-shadow: var(--shadow); }
+  50% { transform: translateY(-2px) scale(1.01); box-shadow: 0 12px 32px rgba(0,0,0,0.55); }
+}
+/* respect lite mode & reduced motion */
+body.lite .anim-wiggle,
+body.lite .anim-reminder { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .anim-wiggle, .anim-reminder { animation: none !important; }
+}
+
+</style>
+</head>
+<body>
+  <!-- Nature floating leaves background -->
+  <div class="leaves" aria-hidden="true">
+    <div class="leaf" style="top:5%; left:3%"> 
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10 54C10 30 28 12 52 10C54 34 36 52 12 54" fill="#34d399"/>
+        <path d="M12 52C24 40 38 28 52 18" stroke="#065f46" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="leaf" style="top:20%; left:85%">
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M8 48C8 28 22 14 42 12C44 32 30 46 10 48" fill="#22c55e"/>
+        <path d="M10 46C20 36 32 26 44 18" stroke="#065f46" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="leaf" style="top:70%; left:10%">
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10 54C10 30 28 12 52 10C54 34 36 52 12 54" fill="#86efac"/>
+        <path d="M12 52C24 40 38 28 52 18" stroke="#065f46" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="leaf" style="top:60%; left:75%">
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M8 50C8 26 26 8 50 6C52 30 34 48 10 50" fill="#4ade80"/>
+        <path d="M10 48C22 36 36 24 50 14" stroke="#065f46" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>
+  <div class="grain" aria-hidden="true"></div>
+  <header>
+    <div class="wrap row">
+      <h1 aria-label="Yuk Cegah Cacingan!">Yuk Cegah Cacingan! <span class="emoji" aria-hidden="true">🪱✨</span></h1>
+      <nav class="controls" aria-label="Kontrol Tampilan">
+        <button id="btnQuiz" class="pink" type="button" aria-haspopup="dialog">Mulai Kuis</button>
+        <button id="btnSound" class="yellow" type="button" aria-pressed="false" aria-label="Suara dimatikan">🔈 Suara: Off</button>
+        <button id="btnLite" class="ghost" type="button" aria-pressed="false" title="Mode ringan untuk perangkat lemah">⚡ Lite Mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="grid">
+      
+<section class="card col-12" aria-labelledby="intro-title">
+  <h2 id="intro-title">Apa Itu Cacingan, Teman-Teman? 🤔</h2>
+  <p>
+    Cacingan adalah penyakit yang disebabkan oleh cacing kecil yang bisa masuk ke tubuh lewat
+    <strong>tangan kotor</strong> atau <strong>makanan yang tidak bersih</strong>.
+    Tenang, kita bisa mencegahnya dengan cara yang <em>gampang</em> dan <em>seru</em>! Ikuti langkah di bawah ini ya! ✨
+  </p>
+
+  <!-- ilustrasi cacing masuk ke dalam perut -->
+  <figure style="text-align:center; margin: 20px 0;">
+    <svg viewBox="0 0 240 160" xmlns="http://www.w3.org/2000/svg" width="280" height="180">
+      <!-- perut -->
+      <ellipse cx="120" cy="90" rx="85" ry="45" fill="#fef9c3" stroke="#facc15" stroke-width="4" />
+      <g class="anim-wiggle">
+<!-- cacing bergelombang -->
+      <path d="M40 80 Q60 60 80 80 T120 80 T160 90 T200 100" fill="none" stroke="#ec4899" stroke-width="10" stroke-linecap="round"/>
+      <!-- mata cacing -->
+      <circle cx="200" cy="100" r="4" fill="#1e293b"/>
+      <circle cx="193" cy="100" r="4" fill="#1e293b"/>
+</g>
+      <!-- teks mini -->
+      <text x="120" y="145" text-anchor="middle" font-size="13" fill="#bfe9d1" font-family="Fredoka, sans-serif">
+        Ilustrasi: cacing kecil bisa masuk ke perut 😯🪱
+      </text>
+    </svg>
+  </figure>
+
+  <div class="badge" aria-hidden="true"><i>Tips</i> Rajin cuci tangan & makan bersih 🫧🥦</div>
+</section>
+
+
+      <section class="card col-6" aria-labelledby="prevent-title">
+        <h2 id="prevent-title">Cara Mencegah Cacingan 🛡️</h2>
+        <details>
+          <summary>Langkah Pencegahan</summary>
+          <div class="panel">
+            <ul>
+              <li>Cuci tangan sebelum makan & setelah dari toilet. 👐</li>
+              <li>Cuci sayur & buah sampai bersih. 🥦🍎</li>
+              <li>Jangan makan yang jatuh di tanah. 🚫</li>
+              <li>Potong kuku secara rutin. ✂️</li>
+              <li>Minum obat cacing tiap 6 bulan sesuai saran tenaga kesehatan. 💊</li>
+            </ul>
+          </div>
+        </details>
+      </section>
+
+      <section class="card col-6" aria-labelledby="wash-title">
+        <h2 id="wash-title">Cara Cuci Tangan yang Benar 🧼</h2>
+        <details open>
+          <summary>Ikuti 7 Langkah Ini</summary>
+          <div class="panel">
+            <ol>
+              <li>Basahi tangan dengan air bersih yang mengalir. 💦</li>
+              <li>Tuang sabun, gosok telapak tangan sampai berbusa. 🫧</li>
+              <li>Gosok punggung tangan kanan & kiri. ✋🤚</li>
+              <li>Rapatkan jari, gosok sela-selanya. 🤝</li>
+              <li>Kunci jari, gosok punggung jari bergantian. 🔒</li>
+              <li>Putar & gosok ibu jari kiri dan kanan. 👍</li>
+              <li>Gosok ujung jari di telapak tangan, lalu bilas & keringkan. 🌟</li>
+            </ol>
+          </div>
+        </details>
+      </section>
+
+      
+<!-- Gejala atau tanda-tanda terkena cacingan -->
+<section class="card col-12" aria-labelledby="symptom-title">
+  <h2 id="symptom-title">Tanda-Tanda Terkena Cacingan ⚠️</h2>
+  <details open>
+    <summary>Kenali Gejalanya Yuk!</summary>
+    <div class="panel">
+      <ul>
+        <li>Perut terasa sakit atau kembung. 🤕</li>
+        <li>Berat badan sulit naik meski makan banyak. ⚖️</li>
+        <li>Anak terlihat pucat dan cepat lelah. 😴</li>
+        <li>Sering gatal di area anus, terutama malam hari. 🪱</li>
+        <li>Nafsu makan berkurang. 🍽️</li>
+        <li>Terkadang keluar cacing kecil saat buang air besar. 🚽</li>
+      </ul>
+      <p style="margin-top:10px;">
+        Jika kamu atau temanmu mengalami gejala ini, segera beri tahu orang tua atau petugas kesehatan ya! 🏥
+      </p>
+    </div>
+  </details>
+</section>
+
+
+<section class="card col-12" aria-labelledby="reminder-title">
+        <h2 id="reminder-title">Pengingat ⏰</h2>
+        <p>Minum obat cacing <strong>setiap 6 bulan</strong> sesuai anjuran petugas kesehatan. Ajak orang tua untuk menjadwalkan ya! ❤️</p>
+      </section>
+
+      <section class="card col-12 anim-reminder" aria-labelledby="parents-title">
+        <h2 id="parents-title">Untuk Orang Tua 👩‍👧‍👦</h2>
+        <ul>
+          <li>Biasakan anak cuci tangan & kuku pendek.</li>
+          <li>Sajikan makanan matang & air minum bersih.</li>
+          <li>Jaga kebersihan rumah & lingkungan.</li>
+          <li>Periksakan kesehatan berkala jika perlu.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <!-- Worm follower (can be disabled by Lite Mode / reduced motion) -->
+  <div id="worm" class="worm" aria-hidden="true">🪱</div>
+  <!-- Cute worm SVG mascot (nature theme) -->
+  <svg class="mascot" viewBox="0 0 260 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="seg" x1="0" x2="0" y1="0" y2="1">
+        <stop offset="0%" stop-color="#fce7f3"/>
+        <stop offset="100%" stop-color="#f9a8d4"/>
+      </linearGradient>
+    </defs>
+    <!-- ground leaf -->
+    <path d="M10 155 C 60 120, 160 120, 240 155 C 180 170, 70 172, 10 155 Z" fill="#14532d" opacity=".35"/>
+    <!-- worm body segments -->
+    <g>
+      <ellipse cx="60" cy="110" rx="26" ry="20" fill="url(#seg)"/>
+      <ellipse cx="95" cy="105" rx="26" ry="20" fill="url(#seg)"/>
+      <ellipse cx="130" cy="100" rx="26" ry="20" fill="url(#seg)"/>
+      <ellipse cx="165" cy="102" rx="26" ry="20" fill="url(#seg)"/>
+      <ellipse cx="200" cy="110" rx="26" ry="20" fill="url(#seg)"/>
+    </g>
+    <!-- face -->
+    <circle cx="60" cy="110" r="18" fill="transparent"/>
+    <circle cx="53" cy="105" r="3.5" fill="#0f172a"/>
+    <circle cx="66" cy="105" r="3.5" fill="#0f172a"/>
+    <path d="M52 112 Q60 118 68 112" stroke="#0f172a" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <!-- leaf -->
+    <path d="M210 78 C220 60, 240 60, 248 80 C236 86, 222 88, 210 78 Z" fill="#22c55e" stroke="#065f46" stroke-width="3"/>
+  </svg>
+
+  <!-- QUIZ DIALOG -->
+  <dialog id="quizDlg" aria-labelledby="quizTitle">
+    <div class="dlg-head">
+      <h2 id="quizTitle" style="margin:0">Kuis Anti-Cacing! 🧠</h2>
+      <button id="closeDlg" class="ghost" aria-label="Tutup kuis">✖</button>
+    </div>
+    <form class="dlg-body" method="dialog">
+      <div id="quizBox"></div>
+    </form>
+    <div class="dlg-actions">
+      <button id="submitQuiz" class="btn pink" type="button">Kumpulkan Jawaban</button>
+      <button id="againQuiz" class="btn yellow" type="button" hidden>Coba Lagi</button>
+    </div>
+  </dialog>
+
+  <script>
+    // --- Settings (persisted) ---
+    const STORE = {
+      sound: JSON.parse(localStorage.getItem('soundEnabled') ?? 'false'),
+      lite: JSON.parse(localStorage.getItem('liteMode') ?? 'false')
+    };
+
+    // --- Sound via WebAudio (no external files) ---
+    const audio = {
+      ctx: null,
+      ensure(){ if(!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); },
+      beep(type='correct'){ this.ensure(); const o = this.ctx.createOscillator(); const g = this.ctx.createGain();
+        o.type = 'triangle'; o.frequency.value = type==='correct'? 880 : 240;
+        g.gain.value = 0.001; // start quiet
+        o.connect(g); g.connect(this.ctx.destination);
+        const now = this.ctx.currentTime;
+        g.gain.exponentialRampToValueAtTime(0.2, now + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
+        o.start(); o.stop(now + 0.26);
+      }
+    };
+
+    // --- Controls ---
+    const btnSound = document.getElementById('btnSound');
+    const btnLite = document.getElementById('btnLite');
+    const btnQuiz = document.getElementById('btnQuiz');
+
+    function updateSoundUI(){
+      btnSound.textContent = STORE.sound ? '🔊 Suara: On' : '🔈 Suara: Off';
+      btnSound.setAttribute('aria-pressed', String(STORE.sound));
+      btnSound.setAttribute('aria-label', STORE.sound? 'Suara dinyalakan' : 'Suara dimatikan');
+    }
+    function updateLiteUI(){
+      btnLite.setAttribute('aria-pressed', String(STORE.lite));
+      document.body.classList.toggle('lite', STORE.lite);
+      document.getElementById('worm').classList.toggle('dim', STORE.lite);
+      btnLite.textContent = STORE.lite ? '🌙 Lite Mode: On' : '⚡ Lite Mode';
+    }
+
+    updateSoundUI();
+    updateLiteUI();
+
+    btnSound.addEventListener('click', () => {
+      STORE.sound = !STORE.sound;
+      localStorage.setItem('soundEnabled', JSON.stringify(STORE.sound));
+      updateSoundUI();
+      if (STORE.sound) try{ audio.beep('correct'); }catch(e){}
+    });
+    btnLite.addEventListener('click', () => {
+      STORE.lite = !STORE.lite;
+      localStorage.setItem('liteMode', JSON.stringify(STORE.lite));
+      updateLiteUI();
+    });
+
+    // --- Worm follower (respect Lite & reduced motion) ---
+    const worm = document.getElementById('worm');
+    let targetX = window.innerWidth/2, targetY = window.innerHeight/2;
+    let x = targetX, y = targetY;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function loop(){
+      if (!STORE.lite && !reduce) {
+        x += (targetX - x) * 0.08; // easing
+        y += (targetY - y) * 0.08;
+        worm.style.left = x + 'px';
+        worm.style.top = y + 'px';
+      }
+      requestAnimationFrame(loop);
+    }
+    window.addEventListener('pointermove', (e)=>{ targetX = e.clientX; targetY = e.clientY; });
+    loop();
+
+    // --- Quiz ---
+    const quiz = [
+      { q: 'Cacing bisa masuk ke tubuh lewat...?', choices: ['Udara wangi', 'Tangan kotor & makanan tidak bersih', 'Pelangi'], correct: 1 },
+      { q: 'Kapan kita harus cuci tangan?', choices: ['Sebelum makan & setelah dari toilet', 'Hanya saat ulang tahun', 'Tidak perlu'], correct: 0 },
+      { q: 'Berapa kali minum obat cacing yang dianjurkan?', choices: ['Setiap 6 bulan', 'Setiap hari', 'Setiap 5 tahun'], correct: 0 },
+      { q: 'Buah & sayur sebelum dimakan harus...', choices: ['Ditiup pelan', 'Dicuci bersih', 'Ditaruh di tanah dulu'], correct: 1 },
+      { q: 'Kuku yang terlalu panjang...', choices: ['Keren', 'Tempat kuman bersembunyi', 'Bikin cacing takut'], correct: 1 },
+      { q: 'Setelah bermain di luar kamu sebaiknya...', choices: ['Langsung makan', 'Cuci tangan pakai sabun', 'Tidur'], correct: 1 }
+    ];
+
+    const quizDlg = document.getElementById('quizDlg');
+    const quizBox = document.getElementById('quizBox');
+    const btnSubmit = document.getElementById('submitQuiz');
+    const btnAgain = document.getElementById('againQuiz');
+    const btnClose = document.getElementById('closeDlg');
+
+    function renderQuiz(){
+      quizBox.innerHTML = '';
+      quiz.forEach((item, idx)=>{
+        const wrap = document.createElement('section');
+        wrap.className = 'q';
+        const h = document.createElement('h3'); h.textContent = `${idx+1}. ${item.q}`; wrap.appendChild(h);
+        const list = document.createElement('div'); list.className = 'choices'; list.setAttribute('role','radiogroup'); list.setAttribute('aria-label', item.q);
+        item.choices.forEach((c, i)=>{
+          const opt = document.createElement('div');
+          opt.className = 'choice';
+          opt.setAttribute('role','radio');
+          opt.setAttribute('tabindex','0');
+          opt.setAttribute('aria-checked','false');
+          opt.dataset.q = idx; opt.dataset.i = i;
+          opt.textContent = c;
+          opt.addEventListener('click', ()=>select(idx,i,opt));
+          opt.addEventListener('keydown', (e)=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); select(idx,i,opt);} });
+          list.appendChild(opt);
+        });
+        wrap.appendChild(list);
+        quizBox.appendChild(wrap);
+      });
+      btnAgain.hidden = true; btnSubmit.hidden = false;
+    }
+
+    const answers = new Map();
+    function select(qIndex, choiceIndex, el){
+      answers.set(qIndex, choiceIndex);
+      // reset aria-checked in group
+      el.parentElement.querySelectorAll('.choice').forEach(n=>n.setAttribute('aria-checked','false'));
+      el.setAttribute('aria-checked','true');
+      if (STORE.sound) audio.beep('tap');
+    }
+
+    function grade(){
+      let score = 0;
+      // mark
+      document.querySelectorAll('.choice').forEach(el=>{
+        const qi = Number(el.dataset.q); const ci = Number(el.dataset.i);
+        const correct = quiz[qi].correct === ci;
+        const picked = answers.get(qi) === ci;
+        el.classList.remove('correct','wrong');
+        if (picked && correct) { el.classList.add('correct'); score++; }
+        if (picked && !correct){ el.classList.add('wrong'); }
+      });
+      if (STORE.sound) audio.beep(score >= 2 ? 'correct' : 'wrong');
+      const total = quiz.length;
+      const msg = document.createElement('div');
+      msg.style.marginTop = '6px';
+      msg.innerHTML = `<p><strong>Nilai kamu: ${score}/${total}</strong> — ${ score === total ? 'Hebat! Kamu Pahlawan Anti‑Cacing! 🦸‍♀️🦸‍♂️' : score >= 2 ? 'Mantap! Tinggal sedikit lagi sempurna ✨' : 'Yuk coba lagi, kamu pasti bisa! 💪' }</p>`;
+      quizBox.appendChild(msg);
+      btnAgain.hidden = false; btnSubmit.hidden = true;
+    }
+
+    btnQuiz.addEventListener('click', ()=>{ renderQuiz(); quizDlg.showModal(); });
+    btnSubmit.addEventListener('click', grade);
+    btnAgain.addEventListener('click', ()=>{ answers.clear(); renderQuiz(); });
+    btnClose.addEventListener('click', ()=> quizDlg.close());
+
+    // Close on backdrop click
+    quizDlg.addEventListener('click', (e)=>{ const rect = quizDlg.getBoundingClientRect(); if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) quizDlg.close(); });
+  </script>
+</body>
+</html>
